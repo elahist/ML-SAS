@@ -1,0 +1,14 @@
+author: Ehtisham Elahi
+when: 1am, 8th Dec 2026
+i am settling on multimonialNB because of the [dataset](../dataset/Final_Augmented_dataset_Diseases_and_Symptoms.csv) i have available; a distrbuted data of type text. i only want the model to throw out top 5 relevant diseases. "naive" because it treats language as a bag of random words i.e failing to consider to relationship/continuity between words/samples. however given the quality of my current data, and what i have available, i think this should suffice.
+taking a look at our data might make u think, why not random forest? well it has to do with the sheer amount of data we are dealing with, regressors like decision tree or random forests would take up way too much memory and training time while giving inferior predictions.
+achieved 83% accuracy in the first test on the model, will use techniques such as cross validation, topk_score, to get better results
+
+also gotta implement openCV this week.
+
+1
+https://www.geeksforgeeks.org/machine-learning/multinomial-naive-bayes/
+
+2
+https://scikit-learn.org/stable/modules/naive_bayes.html
+On the flip side, although naive Bayes is known as a decent classifier, it is known to be a bad estimator, so the probability outputs from predict_proba are not to be taken too seriously.
