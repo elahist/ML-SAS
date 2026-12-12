@@ -52,3 +52,24 @@ class Benchmark:
 
 benchmark = Benchmark()
 benchmark.begin()
+
+
+"""
+# === RESULTS ===
+
+(.venv) PS C:\Users\Admin\Documents\NUST\ICT\semester project\ML-SAS\model> python -i benchmark.py  
+prepare_data() took 5.744 sec
+train_test_split() int8 took 0.308 sec
+fit() on int8 took 27.056 sec
+train_test_split() float32 took 0.260 sec
+fit() on float32 took 0.236 sec
+train_test_split() float64 took 0.394 sec
+fit() on float64 took 0.242 sec
+>>> types = {"int8": benchmark.Xint8, "float32": benchmark.Xfloat32, "float64": benchmark.Xfloat64}
+>>> for key, value in types.items():
+...     print(key, value.memory_usage().sum())
+     
+int8 72922465
+float32 287144044
+float64 572772816
+"""
