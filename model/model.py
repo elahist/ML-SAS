@@ -1,0 +1,48 @@
+import pandas as pd
+import joblib
+from pathlib import Path
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+class Model:
+    def __init__(self, model_name="Memoosa_.joblib"):
+        self.model_name = model_name
+        self.model_path = BASE_DIR / "model" / model_name
+        self.data_path = BASE_DIR / "dataset" / "Final_Augmented_dataset_Diseases_and_Symptoms.csv"
+        self.model = None
+
+    def __prepare_data(self):
+        df = pd.read_csv(self.data_path).drop_duplicates()
+        counts = df["diseases"].value_counts()
+        df = df[df.diseases.isin(counts[counts >= 5].index)]
+        self.diseases_data = df
+        self.X = df.drop(columns="diseases")
+        self.Y = self.diseases_data.diseases
+
+    def train(self, force_train=False):
+        if self.__model_exists() and not force_train:
+            return self.load_model()
+        self.model = MultinomialNB()
+        self.__prepare_data()
+        self.train_X, self.test_X, self.train_y, self.test_y = train_test_split(
+            self.X, self.Y, test_size=0.2, random_state=1708, stratify=self.Y
+        )
+
+        self.model.fit(self.train_X.to_numpy(), self.train_y.to_numpy())
+        self.save_model()
+
+    def __model_exists(self):
+        if self.model_path.exists() and self.model_path.is_file():
+            return True
+        return False
+
+    def save_model(self, compress=3):
+        joblib.dump(self.model, self.model_path, compress=compress)
+
+    def load_model(self):
+        self.model = joblib.load(self.model_path)
+
+
