@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import joblib
 from pathlib import Path
@@ -30,7 +31,7 @@ class Model:
         counts = df["diseases"].value_counts()
         df = df[df.diseases.isin(counts[counts >= 5].index)]
         self.diseases_data = df
-        # HUUUUGE MEMORY OPTIMIZATION LMAOO via int64 -> float32 check my notes
+        # HUUUUGE MEMORY OPTIMIZATION LMAOO via int64 -> float32 check readme
         self.X = df.drop(columns="diseases").astype("float32")
         self.symptoms = list(self.X)
         self.y = self.diseases_data.diseases
@@ -75,6 +76,23 @@ class Model:
         self.compute_top_k_accuracy()
         self.compute_score()
         self.compute_classification_report()
+
+    def predict(self, symptoms):
+        if not symptoms:
+            print("Enter at least one symptom")
+            return None
+        
+        if set(symptoms) - set(self.symptoms):
+            print("Unknown symptom was given")
+            return None
+
+        symptoms = pd.DataFrame([[int(symptom in symptoms) for symptom in self.symptoms]], columns=self.symptoms)
+
+        probs = self.model.predict_proba(symptoms)
+        top3_index = np.argsort(-probs, axis=1)[:, :3]
+        top3_diseases = self.model.classes_[top3_index]
+        top3_probs = np.take_along_axis(probs, top3_index, axis=1)
+        return list(zip(top3_diseases[0], top3_probs[0]))
 
     def __model_exists(self):
         if self.model_path.exists() and self.model_path.is_file():
