@@ -81,7 +81,7 @@ class Model:
         if not symptoms:
             print("Enter at least one symptom")
             return None
-        
+
         if set(symptoms) - set(self.symptoms):
             print("Unknown symptom was given")
             return None
@@ -119,7 +119,3 @@ class Model:
         self.score = loaded_artifact["score"]
         self.top_k_accuracy = loaded_artifact["top_k_accuracy"]
         self.classification_report = loaded_artifact["classification_report"]
-
-
-model = Model()
-model.train()
