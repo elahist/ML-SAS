@@ -2,6 +2,7 @@ import pandas as pd
 import joblib
 from pathlib import Path
 from sklearn.model_selection import train_test_split
+from sklearn.metrics import top_k_accuracy_score, classification_report
 from sklearn.naive_bayes import MultinomialNB
 import time
 
@@ -48,10 +49,32 @@ class Model:
         )
         self.log_perf("train_test_split()")
 
-        self.model.fit(self.train_X.to_numpy(), self.train_y.to_numpy())
+        self.model.fit(self.train_X, self.train_y)
         self.log_perf("fit()")
 
+        self.evaluate()
+        self.log_perf("evaluate()")
+
         self.save_model()
+
+    def compute_top_k_accuracy(self):
+        y_proba = self.model.predict_proba(self.test_X)
+        self.top_k_accuracy = top_k_accuracy_score(self.test_y, y_proba, k=3, labels=self.model.classes_)
+        return self.top_k_accuracy
+
+    def compute_score(self):
+        self.score = self.model.score(self.test_X, self.test_y)
+        return self.score
+
+    def compute_classification_report(self):
+        y_pred = self.model.predict(self.test_X)
+        self.classification_report = classification_report(self.test_y, y_pred, zero_division=0)
+        return self.classification_report
+
+    def evaluate(self):
+        self.compute_top_k_accuracy()
+        self.compute_score()
+        self.compute_classification_report()
 
     def __model_exists(self):
         if self.model_path.exists() and self.model_path.is_file():
@@ -63,6 +86,9 @@ class Model:
             {
                 "model": self.model,
                 "symptoms": self.symptoms,
+                "score": self.score,
+                "top_k_accuracy": self.top_k_accuracy,
+                "classification_report": self.classification_report,
             },
             self.model_path,
             compress=compress,
@@ -72,6 +98,9 @@ class Model:
         loaded_artifact = joblib.load(self.model_path)
         self.model = loaded_artifact["model"]
         self.symptoms = loaded_artifact["symptoms"]
+        self.score = loaded_artifact["score"]
+        self.top_k_accuracy = loaded_artifact["top_k_accuracy"]
+        self.classification_report = loaded_artifact["classification_report"]
 
 
 model = Model()
