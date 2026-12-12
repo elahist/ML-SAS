@@ -31,6 +31,7 @@ class Model:
         self.diseases_data = df
         # HUUUUGE MEMORY OPTIMIZATION LMAOO via int64 -> float32 check my notes
         self.X = df.drop(columns="diseases").astype("float32")
+        self.symptoms = list(self.X)
         self.y = self.diseases_data.diseases
 
     def train(self, force_train=False):
@@ -58,10 +59,19 @@ class Model:
         return False
 
     def save_model(self, compress=3):
-        joblib.dump(self.model, self.model_path, compress=compress)
+        joblib.dump(
+            {
+                "model": self.model,
+                "symptoms": self.symptoms,
+            },
+            self.model_path,
+            compress=compress,
+        )
 
     def load_model(self):
-        self.model = joblib.load(self.model_path)
+        loaded_artifact = joblib.load(self.model_path)
+        self.model = loaded_artifact["model"]
+        self.symptoms = loaded_artifact["symptoms"]
 
 
 model = Model()
