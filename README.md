@@ -2,13 +2,16 @@ author: Ehtisham Elahi
 
 when: 1am, 8th Dec 2026
 
+## why i chose naive bayes
+
 i am settling on multimonialNB because of the [dataset](../dataset/Final_Augmented_dataset_Diseases_and_Symptoms.csv) i have available; a tabulated data of type text. i only want the model to throw out top 5 relevant diseases. "naive" because it treats language as a bag of random words i.e failing to consider to relationship/continuity between words/samples. however given the quality of my curre data, and what i have available, i think this should suffice.
 taking a look at our data might make u think, why not random forest? well it has to do with the sheer amount of data we are dealing with, regressors like decision tree or random forests would take up way too much memory and training time while giving inferior predictions.
 
+## crazy optimization
+
 achieved 83% accuracy in the first test on the model, will use techniques such as cross validation, topk_score, to get better results
 
-while experimenting with dataset, i found out that the datatype used to store simple 1s and 0s is `int64`.. very poor
-this led to the following results:
+while experimenting with dataset, i found out that the datatype used to store 1s and 0s is `int64`.. very inefficient, it led to the following results:
 
 ```py
 FIT TIME: 513 seconds
@@ -41,7 +44,7 @@ WE GOT A 103x SPEED BOOST!!!! INSPECTING THE DATASET PAID OFF.
 
 ## SAD truth (?)
 
-after correcting training data i moved on to model's evaluation, basically testing how good this clanker is. i got a `score` of 0.8102, and `top_k_accuracy` of 0.9345. howeverrrrr it is only when i ran `classification_report`, i found something interesting:
+after optimizing training speed i moved on to model's evaluation, basically testing how good this clanker is. i got a `score` of 0.8102, and `top_k_accuracy` of 0.9345. howeverrrrr it is only when i ran `classification_report` that i found something interesting:
 
 | disease                               | precision | recall | f1-score | support |
 | ------------------------------------- | --------- | ------ | -------- | ------- |
@@ -49,7 +52,7 @@ after correcting training data i moved on to model's evaluation, basically testi
 | bladder disorder                      | 0.0       | 0.0    | 0.0      | 61      |
 | diabetic retinopathy                  | 0.0       | 0.0    | 0.0      | 59      |
 
-basically out of 98 ptsd patients, the model got none of them right. so i decided to dig a bit deeper.
+basically out of 98 ptsd patients, the model got ZERO of them right. so i decided to dig a bit deeper.
 
 ```py
 # i selected patients with ptsd
