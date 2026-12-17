@@ -10,7 +10,7 @@ import time
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-class Model:
+class DiseaseModel:
     def __init__(self, model_name="Memoosa_.joblib"):
         self.model_name = model_name
         self.model_path = BASE_DIR / "model" / model_name
