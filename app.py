@@ -1,18 +1,18 @@
 import streamlit as st
-from model.model import Model
+from model.disease_model import DiseaseModel
 import numpy as np
 
 st.html("<style>.stMainBlockContainer { padding-top: 3rem; }</style>")
 
 
-@st.cache_resource(show_spinner="Loading model...")
-def load_model():
-    model = Model()
-    model.train()
-    return model
+@st.cache_resource(show_spinner="Loading disease_model...")
+def load_disease_model():
+    disease_model = DiseaseModel()
+    disease_model.train()
+    return disease_model
 
 
-ml_sas = load_model()
+ml_sas = load_disease_model()
 
 # st.title("ML-SAS", text_alignment="center")
 st.subheader("Machine Learning-Based Symptom Analysis System", text_alignment="center")
@@ -93,6 +93,7 @@ with st.container(border=True):
             disabled=st.session_state.diagnosis_disabled,
             on_click=get_diagnosis,
         )
+
 if st.session_state.show_diseases:
     with st.container():
         col1, col2, col3 = st.columns(3, border=True, gap="xsmall", wrap=False)
