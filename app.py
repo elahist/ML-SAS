@@ -199,7 +199,7 @@ if st.session_state.selected_ui == "X-Ray":
             for col, file, pred in zip(cols, xray_files[i : i + 3], predictions[i : i + 3]):
                 with col:
                     with st.container(border=True):
-                        st.image(file, use_container_width=True)
+                        st.image(file, width="stretch")
                         label = max(pred, key=pred.get)
                         confidence = pred[label] * 100
 
