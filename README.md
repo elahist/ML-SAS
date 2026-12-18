@@ -4,7 +4,7 @@ when: 1am, 8th Dec 2026
 
 ## why i chose naive bayes
 
-i am settling on multimonialNB because of the [dataset](../dataset/Final_Augmented_dataset_Diseases_and_Symptoms.csv) i have available; a tabulated data of type text. i only want the model to throw out top 5 relevant diseases. "naive" because it treats language as a bag of random words i.e failing to consider to relationship/continuity between words/samples. however given the quality of my curre data, and what i have available, i think this should suffice.
+i am settling on multimonialNB because of the [dataset]() i have available; a tabulated data of type text. i only want the model to throw out top 5 relevant diseases. "naive" because it treats language as a bag of random words i.e failing to consider to relationship/continuity between words/samples. however given the quality of my curre data, and what i have available, i think this should suffice.
 taking a look at our data might make u think, why not random forest? well it has to do with the sheer amount of data we are dealing with, regressors like decision tree or random forests would take up way too much memory and training time while giving inferior predictions.
 
 ## crazy optimization
@@ -79,9 +79,88 @@ apparently the model is confusing ptsd with other mental health conditions, "nai
 
 also gotta implement openCV this week.
 
-1
-https://www.geeksforgeeks.org/machine-learning/multinomial-naive-bayes/
+## X-RAY classifier
 
-2
-https://scikit-learn.org/stable/modules/naive_bayes.html
-On the flip side, although naive Bayes is known as a decent classifier, it is known to be a bad estimator, so the probability outputs from predict_proba are not to be taken too seriously.
+i found an [x-ray dataset](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) on kaggle and implemneted a `RandomForestClassifier` (RFC). the dataset contains 5216 samples for training. first of all i resized images to a target size of 64x64 which used `uint8` dtype and 21MB memory.
+
+```py
+>>> model.train(True)
+prepare_data() took 64.994 sec
+train_test_split() took 0.016 sec
+fit() took 12.904 sec
+evaluate() took 0.117 sec
+>>> model.accuracy
+0.9578544061302682
+>>> print(model.classification_report)
+              precision    recall  f1-score   support
+      NORMAL       0.96      0.88      0.91       268
+   PNEUMONIA       0.96      0.99      0.97       776
+    accuracy                           0.96      1044
+   macro avg       0.96      0.93      0.94      1044
+weighted avg       0.96      0.96      0.96      1044
+
+```
+
+however when i tested the model from `val/` samples, i only got an accuracy of 68.75% consequently, i started running benchmark on different target sizes:
+
+```py
+>>> t_sizes=[(32,32),(64,64),(128,128),(256,256)]
+>>> for t in t_sizes:
+...     print(f"===== TARGET: {t} =====")
+...     model = XRayModel(model_name=f"{t}", target_size=t)
+...     model.train()
+...     model.evaluate_folder(r"C:\Users\Admin\Documents\NUST\ICT\semester project\ML-SAS\dataset\chest_xray\test")
+```
+
+| Target Size | Accuracy | Class     | Precision | Recall | F1-Score | Support |
+| :---------: | :------: | :-------- | :-------: | :----: | :------: | ------: |
+|  (32, 32)   |  77.88%  | NORMAL    |   0.97    |  0.42  |   0.59   |     234 |
+|  (32, 32)   |  77.88%  | PNEUMONIA |   0.74    |  0.99  |   0.85   |     390 |
+|  (64, 64)   |  78.21%  | NORMAL    |   0.97    |  0.43  |   0.60   |     234 |
+|  (64, 64)   |  78.21%  | PNEUMONIA |   0.74    |  0.99  |   0.85   |     390 |
+| (128, 128)  |  76.44%  | NORMAL    |   0.96    |  0.39  |   0.55   |     234 |
+| (128, 128)  |  76.44%  | PNEUMONIA |   0.73    |  0.99  |   0.84   |     390 |
+| (256, 256)  |  75.00%  | NORMAL    |   0.96    |  0.35  |   0.51   |     234 |
+| (256, 256)  |  75.00%  | PNEUMONIA |   0.72    |  0.99  |   0.83   |     390 |
+
+RCF suffers from the [curse of dimensionality](https://en.wikipedia.org/wiki/Curse_of_dimensionality). at 256x256 we have ~65K columns for only ~5K training rows, as a result we can see that the model performs best at 64x64. howeverrrrrr ☝️🤓 if we inspect our labels:
+
+```py
+np.unique(model.y, return_counts=True)
+(array(['NORMAL', 'PNEUMONIA'], dtype='<U9'), array([1341, 3875]))
+```
+
+it is seen that `PNEUMONIA` has 3x as many images as `NORMAL` resulting in a severe class bias. therefore the logical thing to do was to set `class_weight="balanced"` in RFC. i re-ran the benchmarks and got the following results:
+
+| Target Size | Accuracy | Class     | Precision | Recall | F1-Score | Support |
+| :---------: | :------: | :-------- | :-------: | :----: | :------: | ------: |
+|  (32, 32)   |  81.57%  | NORMAL    |   0.95    |  0.53  |   0.68   |     234 |
+|  (32, 32)   |  81.57%  | PNEUMONIA |   0.78    |  0.98  |   0.87   |     390 |
+|  (64, 64)   |  81.89%  | NORMAL    |   0.94    |  0.55  |   0.70   |     234 |
+|  (64, 64)   |  81.89%  | PNEUMONIA |   0.78    |  0.98  |   0.87   |     390 |
+| (128, 128)  |  81.25%  | NORMAL    |   0.94    |  0.53  |   0.68   |     234 |
+| (128, 128)  |  81.25%  | PNEUMONIA |   0.78    |  0.98  |   0.87   |     390 |
+| (256, 256)  |  80.29%  | NORMAL    |   0.95    |  0.50  |   0.66   |     234 |
+| (256, 256)  |  80.29%  | PNEUMONIA |   0.77    |  0.98  |   0.86   |     390 |
+
+just like before 64x64 is the optimal target size, however we have managed to improve our `NORMAL` detection from 43% to 55% and bump our accuracy by 3.68 points. concluding, class imbalance was a major oversight in our previous benchmark and we have managed to improve the model significantly.
+
+## downloads:
+
+1. [Disease-Symptom Dataset by Dhivyesh R K](https://www.kaggle.com/datasets/dhivyeshrk/diseases-and-symptoms-dataset)
+2. [Chest X-Ray Images (Pneumonia) by Paul Mooney](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia)
+
+## refrences:
+
+1. https://www.geeksforgeeks.org/machine-learning/multinomial-naive-bayes/
+2. https://scikit-learn.org/stable/modules/naive_bayes.html
+3. https://www.kaggle.com/learn/intro-to-machine-learning
+4. https://www.kaggle.com/learn/pandas
+5. https://www.ibm.com/think/topics/random-forest
+6. https://abookishwolf.medium.com/dealing-with-class-imbalance-in-a-random-forest-classifier-e97c406f693d
+
+## remember
+
+Although naive Bayes is known as a decent classifier, it is known to be a bad estimator, so the probability outputs from predict_proba are not to be taken too seriously. Live a long, healthy, and happy life :)
+
+This project is licensed under [MIT LICENSE](LICENSE).
