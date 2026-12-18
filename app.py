@@ -46,8 +46,8 @@ defaults = {
     "prog_2": 0,
     "prog_3": 0,
     # opencv
-    "mode": "X-Ray",
-    "selected_ui": "X-Ray",
+    "mode": "Diseases",
+    "selected_ui": "Diseases",
 }
 
 for key, value in defaults.items():
