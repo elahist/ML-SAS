@@ -56,7 +56,7 @@ benchmark = Benchmark()
 benchmark.begin()
 
 
-"""
+r"""
 # === RESULTS ===
 (.venv) PS C:\\Users\\Admin\\Documents\\NUST\\ICT\\semester project\\ML-SAS\\model> python -i benchmark.py
 prepare_data() took 3.719 sec
@@ -80,7 +80,7 @@ float64 572772816
 """
 
 
-"""
+r"""
 ===== VISION RESULTS =====
 >>> t_sizes=[(32,32),(64,64),(128,128),(256,256)]
 >>> for t in t_sizes:

@@ -154,7 +154,26 @@ just like before 64x64 is the optimal target size, however we have managed to im
 1. [Disease-Symptom Dataset by Dhivyesh R K](https://www.kaggle.com/datasets/dhivyeshrk/diseases-and-symptoms-dataset)
 2. [Chest X-Ray Images (Pneumonia) by Paul Mooney](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia)
 
-## refrences:
+## setup & requirements
+
+need `python 3.14.7` and `pip 26.2.1` installed. follow steps below to set it up on windows:
+
+```bash
+git clone https://github.com/elahist/ML-SAS.git
+cd ML-SAS
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+mkdir dataset
+```
+
+then download datasets above and extract them inside the `dataset/` folder. make sure they're in folder's root. finally run the app using:
+
+```bash
+streamlit run app.py
+```
+
+## references:
 
 1. https://www.geeksforgeeks.org/machine-learning/multinomial-naive-bayes/
 2. https://scikit-learn.org/stable/modules/naive_bayes.html
