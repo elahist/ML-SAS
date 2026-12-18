@@ -167,7 +167,9 @@ pip install -r requirements.txt
 mkdir dataset
 ```
 
-then download datasets above and extract them inside the `dataset/` folder. make sure they're in folder's root. finally run the app using:
+optional: if you want to re-train the model, download the datasets above and extract them inside the `dataset/` folder. make sure they're in folder's root. then delete `.joblib` files inside `model/` to train again.
+
+orrrr you can simply run the app using:
 
 ```bash
 streamlit run app.py
