@@ -188,4 +188,4 @@ streamlit run app.py
 
 Although naive Bayes is known as a decent classifier, it is known to be a bad estimator, so the probability outputs from predict_proba are not to be taken too seriously. Live a long, healthy, and happy life :)
 
-This project is licensed under [MIT LICENSE](LICENSE).
+This project is licensed under [GNU GPL Version 3](LICENSE).
