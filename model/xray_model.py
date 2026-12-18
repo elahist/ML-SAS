@@ -35,7 +35,11 @@ class XRayModel:
         self,
         file_path,
     ):
-        img = cv2.imread(str(file_path))
+        if hasattr(file_path, "getvalue"):
+            file_bytes = np.frombuffer(file_path.getvalue(), dtype=np.uint8)
+            img = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+        else:
+            img = cv2.imread(str(file_path))
         if img is None:
             return None
         img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -86,10 +90,6 @@ class XRayModel:
         self.accuracy = accuracy_score(self.test_y, y_pred)
         return self.accuracy
 
-    def compute_score(self):
-        self.score = self.model.score(self.test_X, self.test_y)
-        return self.score
-
     def compute_classification_report(self):
         y_pred = self.model.predict(self.test_X)
         self.classification_report = classification_report(self.test_y, y_pred)
@@ -97,7 +97,6 @@ class XRayModel:
 
     def evaluate(self):
         self.compute_accuracy()
-        self.compute_score()
         self.compute_classification_report()
 
     def evaluate_folder(self, eval_dir, extension=".jpeg"):
@@ -140,7 +139,7 @@ class XRayModel:
                 "model": self.model,
                 "X": self.X,
                 "y": self.y,
-                "score": self.score,
+                "target_size": self.target_size,
                 "accuracy": self.accuracy,
                 "classification_report": self.classification_report,
             },
@@ -153,7 +152,7 @@ class XRayModel:
         self.model = loaded_artifact["model"]
         self.X = loaded_artifact["X"]
         self.y = loaded_artifact["y"]
-        self.score = loaded_artifact["score"]
+        self.target_size = loaded_artifact["target_size"]
         self.accuracy = loaded_artifact["accuracy"]
         self.classification_report = loaded_artifact["classification_report"]
 
