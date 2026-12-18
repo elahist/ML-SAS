@@ -2,6 +2,10 @@ author: Ehtisham Elahi
 
 when: 1am, 8th Dec 2026
 
+## brief intro
+
+the demo is available here: https://ml-sas.streamlit.app/. the app consists of two sections: symptom-based disease predictor, and x-ray classifier. each section depends on a separate model found in `model/` folder. the models work independently. [streamlit.io](https://streamlit.io/) is being used as a UI library and also as a hosting platform. key python libraries being used are: numpy, pandas, scikit-learn, joblib, and opencv. major hurdles faced were optimization issued which ive discussed in detail below. the guesses are only as accurate as training data. this is a college project, please seek professional's opinion
+
 ## why i chose naive bayes
 
 i am settling on multimonialNB because of the [dataset]() i have available; a tabulated data of type text. i only want the model to throw out top 5 relevant diseases. "naive" because it treats language as a bag of random words i.e failing to consider to relationship/continuity between words/samples. however given the quality of my curre data, and what i have available, i think this should suffice.
@@ -123,7 +127,7 @@ however when i tested the model from `val/` samples, i only got an accuracy of 6
 | (256, 256)  |  75.00%  | NORMAL    |   0.96    |  0.35  |   0.51   |     234 |
 | (256, 256)  |  75.00%  | PNEUMONIA |   0.72    |  0.99  |   0.83   |     390 |
 
-RCF suffers from the [curse of dimensionality](https://en.wikipedia.org/wiki/Curse_of_dimensionality). at 256x256 we have ~65K columns for only ~5K training rows, as a result we can see that the model performs best at 64x64. howeverrrrrr ☝️🤓 if we inspect our labels:
+RFC suffers from the [curse of dimensionality](https://en.wikipedia.org/wiki/Curse_of_dimensionality). at 256x256 we have ~65K columns for only ~5K training rows, as a result we can see that the model performs best at 64x64. howeverrrrrr ☝️🤓 if we inspect our labels:
 
 ```py
 np.unique(model.y, return_counts=True)
